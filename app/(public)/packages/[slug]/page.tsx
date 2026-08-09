@@ -75,7 +75,7 @@ export default async function PackageDetailPage({ params }: PageProps) {
               src={getOptimizedImageUrl(pkg.coverImage, 1920)}
               alt={pkg.title}
               fill
-              className="object-cover opacity-50"
+              className="object-contain opacity-70"
               priority
             />
           )}

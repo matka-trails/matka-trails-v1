@@ -37,7 +37,6 @@ export default function DestinationVideoGrid({
     <>
       {/* Video list card */}
       <div className="bg-white border border-gray-border rounded-2xl overflow-hidden shadow-card">
-        {/* Header */}
         <div className="p-4 border-b border-gray-border flex items-center gap-2">
           <Play className="w-4 h-4 text-primary fill-primary" />
           <span className="text-xs font-black text-black uppercase tracking-wider">

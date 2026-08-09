@@ -177,21 +177,36 @@ function NewLaunchesGrid({ packages, loading }: { packages: PublicPackage[]; loa
         )}
       </div>
 
-      {/* ── DESKTOP layout: 4 cards in a row ── */}
-      <div className="hidden lg:grid lg:grid-cols-4 gap-4">
-        {packages.slice(0, 4).map((pkg, i) => (
-          <Link key={pkg.id} href={`/packages/${pkg.slug}`} className="block relative">
-            {/* FEATURED badge on the first card */}
-            {i === 0 && (
-              <span className="absolute top-3 left-3 z-30 flex items-center gap-1 bg-primary text-white text-[8px] font-black uppercase tracking-widest px-2 py-1 rounded-full shadow-orange pointer-events-none">
-                <Star className="w-2.5 h-2.5 fill-white text-white" />
-                FEATURED
-              </span>
-            )}
-            <PackageCard pkg={pkg} />
-          </Link>
-        ))}
-      </div>
+      {/* ── DESKTOP layout: 4 cards max, centered dynamically if < 4 ── */}
+      {(() => {
+        const desktopPkgs = packages.slice(0, 4);
+        const count = desktopPkgs.length;
+        const desktopColClass =
+          count === 1
+            ? "lg:grid-cols-1 lg:max-w-xs"
+            : count === 2
+            ? "lg:grid-cols-2 lg:max-w-xl"
+            : count === 3
+            ? "lg:grid-cols-3 lg:max-w-4xl"
+            : "lg:grid-cols-4";
+
+        return (
+          <div className={`hidden lg:grid ${desktopColClass} gap-4 mx-auto justify-center w-full`}>
+            {desktopPkgs.map((pkg, i) => (
+              <Link key={pkg.id} href={`/packages/${pkg.slug}`} className="block relative">
+                {/* FEATURED badge on the first card */}
+                {i === 0 && (
+                  <span className="absolute top-3 left-3 z-30 flex items-center gap-1 bg-primary text-white text-[8px] font-black uppercase tracking-widest px-2 py-1 rounded-full shadow-orange pointer-events-none">
+                    <Star className="w-2.5 h-2.5 fill-white text-white" />
+                    FEATURED
+                  </span>
+                )}
+                <PackageCard pkg={pkg} />
+              </Link>
+            ))}
+          </div>
+        );
+      })()}
     </>
   );
 }
@@ -215,11 +230,11 @@ function PackageGrid({ packages, loading }: { packages: PublicPackage[]; loading
       : count === 2
       ? "lg:grid-cols-2 lg:max-w-xl"
       : count === 3
-      ? "lg:grid-cols-3 lg:max-w-3xl"
+      ? "lg:grid-cols-3 lg:max-w-4xl"
       : "lg:grid-cols-4";
 
   return (
-    <div className={`grid grid-cols-2 ${desktopColClass} gap-3 lg:gap-4 mx-auto w-full`}>
+    <div className={`grid grid-cols-2 ${desktopColClass} gap-3 lg:gap-4 mx-auto justify-center w-full`}>
       {packages.map((pkg) => (
         <Link key={pkg.id} href={`/packages/${pkg.slug}`} className="block">
           <PackageCard pkg={pkg} />
