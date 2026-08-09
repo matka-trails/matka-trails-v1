@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp, MapPin } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import Image from "next/image";
 import { getOptimizedImageUrl } from "@/lib/utils";
 
 interface ItineraryDay {
   id: string;
   dayNumber: number;
+  dayLabel?: string | null;
   title: string;
   description: string | null;
   images: string[];
@@ -36,6 +37,8 @@ export default function ItineraryAccordion({ days }: ItineraryAccordionProps) {
     <div className="space-y-4">
       {sortedDays.map((day) => {
         const isExpanded = expandedDays[day.id];
+        const hasLabel = day.dayLabel && day.dayLabel.trim().length > 0;
+
         return (
           <div
             key={day.id}
@@ -47,9 +50,11 @@ export default function ItineraryAccordion({ days }: ItineraryAccordionProps) {
               className="w-full flex items-center justify-between p-5 text-left focus:outline-none cursor-pointer hover:bg-gray-bg/35 transition-colors"
             >
               <div className="flex items-center gap-4">
-                <span className="font-sans font-black italic text-sm text-primary bg-primary-light border border-primary/20 px-3 py-1.5 rounded-lg">
-                  Day {day.dayNumber}
-                </span>
+                {hasLabel && (
+                  <span className="font-sans font-black italic text-xs md:text-sm text-primary bg-primary-light border border-primary/20 px-3 py-1.5 rounded-lg whitespace-nowrap">
+                    {day.dayLabel}
+                  </span>
+                )}
                 <h4 className="font-sans font-extrabold text-sm md:text-base text-black pr-4">
                   {day.title}
                 </h4>
@@ -80,7 +85,7 @@ export default function ItineraryAccordion({ days }: ItineraryAccordionProps) {
                       >
                         <Image
                           src={getOptimizedImageUrl(img, 400)}
-                          alt={`Day ${day.dayNumber} - ${day.title}`}
+                          alt={`${day.dayLabel || `Step ${day.dayNumber}`} - ${day.title}`}
                           fill
                           className="object-cover hover:scale-103 transition-transform duration-300"
                         />

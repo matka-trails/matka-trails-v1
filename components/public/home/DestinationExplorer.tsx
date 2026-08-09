@@ -103,9 +103,9 @@ function NewLaunchesGrid({ packages, loading }: { packages: PublicPackage[]; loa
           <div className="group relative w-full rounded-3xl overflow-hidden border border-white/10 h-[300px] sm:h-[380px] shadow-card hover:shadow-float hover:-translate-y-1 active:scale-[0.98] transition-all duration-200 cursor-pointer select-none">
             {/* Background image */}
             <div className="absolute inset-0 bg-neutral-900">
-              {hero.coverImage && (
+              {(hero.coverImageMobile || hero.coverImage) && (
                 <Image
-                  src={getOptimizedImageUrl(hero.coverImage, 900) || hero.coverImage}
+                  src={getOptimizedImageUrl(hero.coverImageMobile || hero.coverImage!, 900)}
                   alt={hero.title}
                   fill
                   sizes="100vw"
@@ -194,13 +194,7 @@ function NewLaunchesGrid({ packages, loading }: { packages: PublicPackage[]; loa
           <div className={`hidden lg:grid ${desktopColClass} gap-4 mx-auto justify-center w-full`}>
             {desktopPkgs.map((pkg, i) => (
               <Link key={pkg.id} href={`/packages/${pkg.slug}`} className="block relative">
-                {/* FEATURED badge on the first card */}
-                {i === 0 && (
-                  <span className="absolute top-3 left-3 z-30 flex items-center gap-1 bg-primary text-white text-[8px] font-black uppercase tracking-widest px-2 py-1 rounded-full shadow-orange pointer-events-none">
-                    <Star className="w-2.5 h-2.5 fill-white text-white" />
-                    FEATURED
-                  </span>
-                )}
+               
                 <PackageCard pkg={pkg} />
               </Link>
             ))}
@@ -302,7 +296,7 @@ export default function DestinationExplorer() {
   const packagesLoading = isNewTab ? newPackagesLoading : destPackagesLoading;
 
   // Use the cover image of the newest package for the "Matka Featured" circle bg!
-  const featuredCoverImage = newPackages[0]?.coverImage || null;
+  const featuredCoverImage = newPackages[0]?.coverImageMobile || newPackages[0]?.coverImage || null;
 
   // Matka Featured circle always first in the circles row
   const newCircle: DestinationCircle = {

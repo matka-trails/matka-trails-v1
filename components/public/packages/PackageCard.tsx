@@ -36,9 +36,9 @@ export default function PackageCard({ pkg, className }: PackageCardProps) {
     >
       {/* ── 1. Full Bleed Cover Image ── */}
       <div className="absolute inset-0 z-0 bg-neutral-900">
-        {pkg.coverImage ? (
+        {(pkg.coverImageMobile || pkg.coverImage) ? (
           <Image
-            src={getOptimizedImageUrl(pkg.coverImage, 600)}
+            src={getOptimizedImageUrl(pkg.coverImageMobile || pkg.coverImage!, 600)}
             alt={pkg.title}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
@@ -99,10 +99,16 @@ export default function PackageCard({ pkg, className }: PackageCardProps) {
         {/* Metadata Details Grid */}
         <div className="grid grid-cols-2 gap-x-2 gap-y-1.5 pt-1 border-t border-white/10 text-[8px] md:text-[11px] font-bold text-white/80 leading-none">
           {/* Duration info */}
-          <div className="flex items-center gap-1 truncate">
-            <Clock className="w-3 h-3 text-[#FFE500] shrink-0" />
-            <span>{pkg.durationDays}D / {pkg.durationNights}N</span>
-          </div>
+          {(pkg.durationDays > 0 || pkg.durationNights > 0) && (
+            <div className="flex items-center gap-1 truncate">
+              <Clock className="w-3 h-3 text-[#FFE500] shrink-0" />
+              <span>
+                {pkg.durationDays > 0 && `${pkg.durationDays}D`}
+                {pkg.durationDays > 0 && pkg.durationNights > 0 && " / "}
+                {pkg.durationNights > 0 && `${pkg.durationNights}N`}
+              </span>
+            </div>
+          )}
 
           {/* Territory location */}
           <div className="flex items-center gap-1 truncate">

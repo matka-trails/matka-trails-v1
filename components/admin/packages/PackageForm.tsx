@@ -30,13 +30,21 @@ const packageFormSchema = z.object({
   groupType: z.enum(["SOLO_GROUP", "CORPORATE", "CUSTOM"]),
   priceOriginal: z.number().min(0, "Original price must be positive"),
   priceDiscounted: z.number().min(0, "Discounted price must be positive").optional(),
-  durationDays: z.number().int().min(1, "Must be at least 1 day"),
+  durationDays: z.number().int().min(0, "Must be positive"),
   durationNights: z.number().int().min(0, "Must be positive"),
   summary: z.string().max(300).optional(),
   description: z.string().min(1, "Description is required"),
   status: z.enum(["DRAFT", "PUBLISHED"]),
   notes: z.string().optional(),
   pdfUrl: z.string().optional(),
+}).superRefine((data, ctx) => {
+  if ((data.durationDays || 0) <= 0 && (data.durationNights || 0) <= 0) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "At least Days or Nights duration must be greater than 0",
+      path: ["durationDays"],
+    });
+  }
 });
 
 type PackageFormInput = z.infer<typeof packageFormSchema>;
@@ -49,16 +57,21 @@ export default function PackageForm({ initialData }: PackageFormProps) {
   const router = useRouter();
   const [destinations, setDestinations] = useState<PublicDestination[]>([]);
   const [coverImage, setCoverImage] = useState<string>(initialData?.coverImage || "");
+  const [coverImageMobile, setCoverImageMobile] = useState<string>(initialData?.coverImageMobile || "");
   const [pdfUrl, setPdfUrl] = useState<string>(initialData?.pdfUrl || "");
   const [galleryImages, setGalleryImages] = useState<string[]>(initialData?.galleryImages || []);
   const [uploading, setUploading] = useState(false);
+  const [uploadingMobile, setUploadingMobile] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
   const [uploadingGallery, setUploadingGallery] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Dynamic sections: Itinerary Days
   const [itineraryDays, setItineraryDays] = useState<any[]>(
-    initialData?.itinerary || [{ dayNumber: 1, title: "Assembly & Welcome", description: "", images: [] }]
+    initialData?.itinerary?.map((day: any, i: number) => ({
+      ...day,
+      dayLabel: day.dayLabel || "",
+    })) || [{ dayNumber: 1, dayLabel: "", title: "", description: "", images: [] }]
   );
 
   // Dynamic lists: Inclusions & Exclusions
@@ -113,7 +126,8 @@ export default function PackageForm({ initialData }: PackageFormProps) {
       .catch((err) => console.error("Destinations loading error", err));
   }, []);
 
-  // Direct Cloudinary Browser Upload
+
+  // Direct Cloudinary Browser Upload — Desktop Cover
   const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -136,7 +150,7 @@ export default function PackageForm({ initialData }: PackageFormProps) {
       const json = await res.json();
       if (json.secure_url) {
         setCoverImage(json.secure_url);
-        toast.success("Cover image uploaded successfully!");
+        toast.success("Desktop cover image uploaded!");
       } else {
         toast.error("Failed to upload cover image.");
       }
@@ -145,6 +159,41 @@ export default function PackageForm({ initialData }: PackageFormProps) {
       toast.error("Cloudinary connection failed.");
     } finally {
       setUploading(false);
+    }
+  };
+
+  // Direct Cloudinary Browser Upload — Mobile Cover
+  const handleMobileCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingMobile(true);
+    try {
+      const sigData = await adminApi.getUploadSignature("matka-trails/packages");
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("api_key", sigData.api_key);
+      formData.append("timestamp", String(sigData.timestamp));
+      formData.append("signature", sigData.signature);
+      formData.append("folder", sigData.folder);
+
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${sigData.cloud_name}/image/upload`, {
+        method: "POST",
+        body: formData,
+      });
+
+      const json = await res.json();
+      if (json.secure_url) {
+        setCoverImageMobile(json.secure_url);
+        toast.success("Mobile cover image uploaded!");
+      } else {
+        toast.error("Failed to upload mobile cover image.");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Cloudinary connection failed.");
+    } finally {
+      setUploadingMobile(false);
     }
   };
 
@@ -223,7 +272,7 @@ export default function PackageForm({ initialData }: PackageFormProps) {
   const addItineraryDay = () => {
     setItineraryDays((prev) => [
       ...prev,
-      { dayNumber: prev.length + 1, title: "", description: "", images: [] },
+      { dayNumber: prev.length + 1, dayLabel: "", title: "", description: "", images: [] },
     ]);
   };
 
@@ -266,13 +315,15 @@ export default function PackageForm({ initialData }: PackageFormProps) {
       const payload = {
         ...data,
         coverImage,
+        coverImageMobile: coverImageMobile || null,
         pdfUrl,
         galleryImages,
         inclusions,
         exclusions,
-        itinerary: itineraryDays.map((day) => ({
-          dayNumber: Number(day.dayNumber),
-          title: day.title || `Day ${day.dayNumber}`,
+        itinerary: itineraryDays.map((day, i) => ({
+          dayNumber: Number(day.dayNumber || i + 1),
+          dayLabel: day.dayLabel?.trim() || null,
+          title: day.title?.trim() || `Step ${i + 1}`,
           description: day.description || null,
           images: day.images || [],
         })),
@@ -402,19 +453,19 @@ export default function PackageForm({ initialData }: PackageFormProps) {
             <div className="flex items-center justify-between">
               <h3 className="font-sans font-extrabold text-sm text-black flex items-center gap-2 uppercase tracking-wide">
                 <Sparkles className="w-4.5 h-4.5 text-primary shrink-0" />
-                <span>Day-by-Day Itinerary Builder</span>
+                <span>Itinerary Builder</span>
               </h3>
               <button
                 type="button"
                 onClick={addItineraryDay}
-                className="text-[10px] font-bold text-primary uppercase tracking-widest hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-[10px] font-bold text-primary uppercase tracking-widest hover:underline flex items-center gap-1 cursor-pointer bg-primary/10 border border-primary/20 px-3 py-1.5 rounded-lg"
               >
                 <Plus className="w-4 h-4 shrink-0" />
-                <span>Add Day</span>
+                <span>Add Step</span>
               </button>
             </div>
 
-            {/* List of Days */}
+            {/* List of Days / Steps */}
             <div className="space-y-4">
               {itineraryDays.map((day, idx) => (
                 <div
@@ -426,19 +477,26 @@ export default function PackageForm({ initialData }: PackageFormProps) {
                     type="button"
                     onClick={() => removeItineraryDay(idx)}
                     className="absolute top-4 right-4 p-1.5 rounded-lg border border-rose-100 bg-rose-50/20 text-rose-500 hover:bg-rose-50 opacity-0 group-hover/day:opacity-100 transition-opacity cursor-pointer"
-                    title="Remove Day"
+                    title="Remove Step"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
 
-                  {/* Day header */}
-                  <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-black text-primary bg-primary/10 border border-primary/20 px-2.5 py-1 rounded-md uppercase tracking-wider">
-                      Day {day.dayNumber}
-                    </span>
+                  {/* Header: Tag Label + Heading Title */}
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 pr-8">
+                    {/* Editable Tag Label (e.g. Day 1, Hour 1, 06:00 PM) */}
                     <input
                       type="text"
-                      placeholder="Enter heading..."
+                      placeholder="Tag (e.g. Day 1, Hour 1, 06:00 PM)"
+                      value={day.dayLabel || ""}
+                      onChange={(e) => updateItineraryDay(idx, "dayLabel", e.target.value)}
+                      className="w-full sm:w-44 bg-primary/10 border border-primary/20 text-primary font-black italic text-xs px-3 py-1.5 rounded-lg focus:outline-none focus:bg-white"
+                    />
+
+                    {/* Heading Title */}
+                    <input
+                      type="text"
+                      placeholder="Heading (e.g. CHECK-IN + WELCOME)..."
                       value={day.title}
                       onChange={(e) => updateItineraryDay(idx, "title", e.target.value)}
                       className="flex-1 bg-transparent border-b border-gray-border focus:border-primary text-xs font-bold focus:outline-none pb-1"
@@ -447,7 +505,7 @@ export default function PackageForm({ initialData }: PackageFormProps) {
 
                   <textarea
                     rows={2}
-                    placeholder="Day descriptions, treks lengths, altitudes mapped..."
+                    placeholder="Step description, schedule details, activities..."
                     value={day.description || ""}
                     onChange={(e) => updateItineraryDay(idx, "description", e.target.value)}
                     className="w-full bg-white border border-gray-border rounded-xl p-3 text-xs font-semibold focus:outline-none focus:bg-white resize-none"
@@ -506,48 +564,96 @@ export default function PackageForm({ initialData }: PackageFormProps) {
         {/* Right Column: Pricing, Formats, Policies & Status */}
         <div className="space-y-6">
           
-          {/* Cover Media box */}
+          {/* Cover Media box — Desktop + Mobile side by side */}
           <div className="bg-white border border-gray-border rounded-2xl p-6 shadow-card space-y-4">
-            <h3 className="font-sans font-extrabold text-sm text-black flex items-center gap-2 uppercase tracking-wide">
+            <div className="flex items-center gap-2">
               <Upload className="w-4.5 h-4.5 text-primary shrink-0" />
-              <span>Cover Media Image</span>
-            </h3>
+              <h3 className="font-sans font-extrabold text-sm text-black uppercase tracking-wide">Cover Images</h3>
+            </div>
 
-            {coverImage ? (
-              <div className="relative h-[160px] rounded-xl overflow-hidden border border-gray-border bg-gray-bg">
-                <img
-                  src={getOptimizedImageUrl(coverImage, 400)}
-                  alt="Cover preview"
-                  className="w-full h-full object-cover"
-                />
-                <button
-                  type="button"
-                  onClick={() => setCoverImage("")}
-                  className="absolute top-3 right-3 p-1.5 bg-black/60 rounded-lg text-white hover:text-primary transition-colors cursor-pointer"
-                  title="Remove Image"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ) : (
-              <label className="border-2 border-dashed border-gray-border hover:border-primary/45 rounded-xl h-[160px] flex flex-col items-center justify-center text-center p-5 cursor-pointer bg-gray-bg/10 hover:bg-primary-light/5 transition-all">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleCoverUpload}
-                  disabled={uploading}
-                  className="hidden"
-                />
-                {uploading ? (
-                  <span className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+            <div className="grid grid-cols-2 gap-4">
+              {/* Desktop Cover */}
+              <div className="space-y-1.5">
+                <p className="text-[9px] font-black text-gray-dark uppercase tracking-wider">Desktop Cover</p>
+                <p className="text-[9px] text-gray-light font-semibold">1920 × 600 px (landscape)</p>
+                {coverImage ? (
+                  <div className="relative h-[120px] rounded-xl overflow-hidden border border-gray-border bg-gray-bg">
+                    <img
+                      src={getOptimizedImageUrl(coverImage, 400)}
+                      alt="Desktop cover preview"
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setCoverImage("")}
+                      className="absolute top-2 right-2 p-1.5 bg-black/60 rounded-lg text-white hover:text-primary transition-colors cursor-pointer"
+                      title="Remove"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
                 ) : (
-                  <>
-                    <Upload className="w-5 h-5 text-gray-light mb-2 group-hover:text-primary" />
-                    <span className="text-[10px] font-bold text-gray-dark uppercase tracking-wider">Upload Cover</span>
-                  </>
+                  <label className="border-2 border-dashed border-gray-border hover:border-primary/45 rounded-xl h-[120px] flex flex-col items-center justify-center text-center p-3 cursor-pointer bg-gray-bg/10 hover:bg-primary-light/5 transition-all">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleCoverUpload}
+                      disabled={uploading}
+                      className="hidden"
+                    />
+                    {uploading ? (
+                      <span className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                    ) : (
+                      <>
+                        <Upload className="w-4 h-4 text-gray-light mb-1" />
+                        <span className="text-[9px] font-bold text-gray-dark uppercase tracking-wider">Upload</span>
+                      </>
+                    )}
+                  </label>
                 )}
-              </label>
-            )}
+              </div>
+
+              {/* Mobile Cover */}
+              <div className="space-y-1.5">
+                <p className="text-[9px] font-black text-gray-dark uppercase tracking-wider">Mobile Cover</p>
+                <p className="text-[9px] text-gray-light font-semibold">750 × 900 px (portrait)</p>
+                {coverImageMobile ? (
+                  <div className="relative h-[120px] rounded-xl overflow-hidden border border-gray-border bg-gray-bg">
+                    <img
+                      src={getOptimizedImageUrl(coverImageMobile, 400)}
+                      alt="Mobile cover preview"
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setCoverImageMobile("")}
+                      className="absolute top-2 right-2 p-1.5 bg-black/60 rounded-lg text-white hover:text-primary transition-colors cursor-pointer"
+                      title="Remove"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                ) : (
+                  <label className="border-2 border-dashed border-gray-border hover:border-primary/45 rounded-xl h-[120px] flex flex-col items-center justify-center text-center p-3 cursor-pointer bg-gray-bg/10 hover:bg-primary-light/5 transition-all">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleMobileCoverUpload}
+                      disabled={uploadingMobile}
+                      className="hidden"
+                    />
+                    {uploadingMobile ? (
+                      <span className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                    ) : (
+                      <>
+                        <Upload className="w-4 h-4 text-gray-light mb-1" />
+                        <span className="text-[9px] font-bold text-gray-dark uppercase tracking-wider">Upload</span>
+                      </>
+                    )}
+                  </label>
+                )}
+              </div>
+            </div>
           </div>
 
           {/* Formats & Pricing Box */}

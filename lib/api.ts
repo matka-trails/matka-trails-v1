@@ -31,10 +31,12 @@ export interface Package {
   priceDiscounted: number | null;
   pdfUrl: string | null;
   coverImage: string | null;
+  coverImageMobile: string | null;
   galleryImages: string[];
   inclusions: string[];
   exclusions: string[];
   notes: string | null;
+  itineraryType: "DAYS" | "HOURS";
   status: "DRAFT" | "PUBLISHED";
   groupType: "CORPORATE" | "SOLO_GROUP" | "CUSTOM";
   isFeatured: boolean;
@@ -94,6 +96,7 @@ export interface PublicPackage extends Package {
   itinerary: Array<{
     id: string;
     dayNumber: number;
+    dayLabel?: string | null;
     title: string;
     description: string | null;
     images: string[];

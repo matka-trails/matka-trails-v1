@@ -68,14 +68,25 @@ export default async function PackageDetailPage({ params }: PageProps) {
     <div className="w-full bg-gray-bg min-h-screen pb-24">
       {/* ── Section A: Immersive Banner Hero ── */}
       <div className="relative w-full h-[380px] md:h-[460px] bg-black overflow-hidden flex items-end pb-10">
-        {/* Background Image */}
+        {/* Background Image — mobile uses coverImageMobile, desktop uses coverImage */}
         <div className="absolute inset-0 z-0 bg-neutral-900">
+          {/* Mobile hero image */}
+          {(pkg.coverImageMobile || pkg.coverImage) && (
+            <Image
+              src={getOptimizedImageUrl(pkg.coverImageMobile || pkg.coverImage!, 800)}
+              alt={pkg.title}
+              fill
+              className="object-contain opacity-80 md:hidden"
+              priority
+            />
+          )}
+          {/* Desktop hero image */}
           {pkg.coverImage && (
             <Image
               src={getOptimizedImageUrl(pkg.coverImage, 1920)}
               alt={pkg.title}
               fill
-              className="object-contain opacity-70"
+              className="object-contain opacity-70 hidden md:block"
               priority
             />
           )}
@@ -89,10 +100,16 @@ export default async function PackageDetailPage({ params }: PageProps) {
               <span className="bg-primary text-white text-[9px] font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-pill shadow-orange">
                 {pkg.groupType}
               </span>
-              <span className="flex items-center gap-1 bg-white/10 backdrop-blur-sm px-2.5 py-1 rounded text-xs font-semibold border border-white/10">
-                <Compass className="w-3.5 h-3.5 text-primary shrink-0" />
-                <span>{pkg.durationDays}D / {pkg.durationNights}N</span>
-              </span>
+              {(pkg.durationDays > 0 || pkg.durationNights > 0) && (
+                <span className="flex items-center gap-1 bg-white/10 backdrop-blur-sm px-2.5 py-1 rounded text-xs font-semibold border border-white/10">
+                  <Compass className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <span>
+                    {pkg.durationDays > 0 && `${pkg.durationDays}D`}
+                    {pkg.durationDays > 0 && pkg.durationNights > 0 && " / "}
+                    {pkg.durationNights > 0 && `${pkg.durationNights}N`}
+                  </span>
+                </span>
+              )}
             </div>
 
             <h1 className="font-sans font-black italic text-4xl md:text-5xl lg:text-6xl uppercase leading-none tracking-tight">
@@ -155,23 +172,25 @@ export default async function PackageDetailPage({ params }: PageProps) {
             <div className="space-y-4">
               <h3 className="font-sans font-extrabold text-lg text-black flex items-center gap-2">
                 <span className="w-1.5 h-6 bg-primary rounded-full" />
-                <span>Day-by-day Itinerary Trail</span>
+                <span>Itinerary Trail</span>
               </h3>
               <ItineraryAccordion days={pkg.itinerary} />
             </div>
           )}
 
-          {/* Inclusions & Exclusions */}
-          <div className="space-y-4">
-            <h3 className="font-sans font-extrabold text-lg text-black flex items-center gap-2">
-              <span className="w-1.5 h-6 bg-primary rounded-full" />
-              <span>Inclusions & Policies</span>
-            </h3>
-            <InclusionsExclusions
-              inclusions={pkg.inclusions || []}
-              exclusions={pkg.exclusions || []}
-            />
-          </div>
+          {/* Inclusions & Exclusions — only renders when at least one has content */}
+          {((pkg.inclusions && pkg.inclusions.length > 0) || (pkg.exclusions && pkg.exclusions.length > 0)) && (
+            <div className="space-y-4">
+              <h3 className="font-sans font-extrabold text-lg text-black flex items-center gap-2">
+                <span className="w-1.5 h-6 bg-primary rounded-full" />
+                <span>Inclusions &amp; Policies</span>
+              </h3>
+              <InclusionsExclusions
+                inclusions={pkg.inclusions || []}
+                exclusions={pkg.exclusions || []}
+              />
+            </div>
+          )}
 
           {/* Important Trail Notes */}
           {pkg.notes && (
@@ -185,17 +204,6 @@ export default async function PackageDetailPage({ params }: PageProps) {
               </p>
             </div>
           )}
-
-          {/* Photo Gallery - Curving Curved Panorama Ribbon adapted from homepage */}
-          {pkg.galleryImages && pkg.galleryImages.length > 0 && (
-            <div className="space-y-4">
-              <QueryProvider>
-                <GalleryFramesSection images={pkg.galleryImages} />
-              </QueryProvider>
-            </div>
-          )}
-
-          {/* Video Testimonials Section */}
           {pkg.testimonials && pkg.testimonials.length > 0 && (
             <div className="space-y-4">
               <QueryProvider>
@@ -204,24 +212,20 @@ export default async function PackageDetailPage({ params }: PageProps) {
             </div>
           )}
 
-          {/* Reviews List */}
-          <div className="space-y-6">
-            <h3 className="font-sans font-extrabold text-lg text-black flex items-center gap-2">
-              <span className="w-1.5 h-6 bg-primary rounded-full" />
-              <span>Group Traveler Reviews</span>
-            </h3>
-            {pkg.reviews && pkg.reviews.length > 0 ? (
+          {/* Reviews List — only shown when reviews exist */}
+          {pkg.reviews && pkg.reviews.length > 0 && (
+            <div className="space-y-6">
+              <h3 className="font-sans font-extrabold text-lg text-black flex items-center gap-2">
+                <span className="w-1.5 h-6 bg-primary rounded-full" />
+                <span>Group Traveler Reviews</span>
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {pkg.reviews.map((rev) => (
                   <ReviewCard key={rev.id} review={rev} />
                 ))}
               </div>
-            ) : (
-              <p className="text-xs text-gray-light italic font-semibold">
-                No reviews yet. Be the first to travel solo and leave feedback!
-              </p>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         {/* Right Column: Sticky booking pane + Callback form (Desktop, Spans 4 columns) */}
@@ -233,6 +237,15 @@ export default async function PackageDetailPage({ params }: PageProps) {
           />
         </div>
       </div>
+
+      {/* ── Section C: Photo Gallery (100% Full-Width) ── */}
+      {pkg.galleryImages && pkg.galleryImages.length > 0 && (
+        <div className="w-full mt-12">
+          <QueryProvider>
+            <GalleryFramesSection images={pkg.galleryImages} />
+          </QueryProvider>
+        </div>
+      )}
 
       {/* Mobile Sticky bottom CTA bar */}
       <FloatingBookCTA pkg={pkg as any} />
