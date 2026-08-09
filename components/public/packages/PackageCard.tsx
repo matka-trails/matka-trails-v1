@@ -111,12 +111,12 @@ export default function PackageCard({ pkg, className }: PackageCardProps) {
           </div>
 
           {/* Departure Date batch */}
-          <div className="flex items-center gap-1 col-span-2 truncate text-white">
+          {/* <div className="flex items-center gap-1 col-span-2 truncate text-white">
             <Calendar className="w-3 h-3 text-[#38bdf8] shrink-0" />
             <span className="truncate">
               {departureDateStr} <span className="text-[#38bdf8] ml-1 font-extrabold">+3 batches</span>
             </span>
-          </div>
+          </div> */}
         </div>
 
         {/* Rating overlay line (Only on desktop screens for cleaner spacing) */}

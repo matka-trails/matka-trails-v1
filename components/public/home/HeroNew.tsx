@@ -14,10 +14,7 @@ const DEFAULT_BG =
   "https://res.cloudinary.com/afol8skx/image/upload/f_auto,q_auto/v1783245391/bgCover_d221x3.png";
 const DEFAULT_WORDS = ["Ladakh", "Spiti Valley", "Kedarnath", "Rishikesh", "Manali"];
 const DEFAULT_SLIDES = [
-  "https://res.cloudinary.com/afol8skx/image/upload/f_auto,q_auto/v1783244871/4_ranzlz.webp",
-  "https://res.cloudinary.com/afol8skx/image/upload/f_auto,q_auto/v1783244871/1_tynl9k.webp",
-  "https://res.cloudinary.com/afol8skx/image/upload/f_auto,q_auto/v1783244871/2_f52orp.webp",
-  "https://res.cloudinary.com/afol8skx/image/upload/f_auto,q_auto/v1783244871/5_ghxoo5.webp",
+  "https://res.cloudinary.com/afol8skx/image/upload/f_auto,q_auto/v1786225014/matka-trails/hero/rxbkd8eqfrdt0f9vnt83.jpg"
 ];
 
 // ─── Search result type ───────────────────────────────────────────────────────

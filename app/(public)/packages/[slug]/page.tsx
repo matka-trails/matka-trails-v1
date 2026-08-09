@@ -150,14 +150,16 @@ export default async function PackageDetailPage({ params }: PageProps) {
             </div>
           </div>
 
-          {/* Dynamic Accordion Itinerary */}
-          <div className="space-y-4">
-            <h3 className="font-sans font-extrabold text-lg text-black flex items-center gap-2">
-              <span className="w-1.5 h-6 bg-primary rounded-full" />
-              <span>Day-by-day Itinerary Trail</span>
-            </h3>
-            <ItineraryAccordion days={pkg.itinerary || []} />
-          </div>
+          {/* Dynamic Accordion Itinerary (Only show if itinerary days exist) */}
+          {pkg.itinerary && pkg.itinerary.length > 0 && (
+            <div className="space-y-4">
+              <h3 className="font-sans font-extrabold text-lg text-black flex items-center gap-2">
+                <span className="w-1.5 h-6 bg-primary rounded-full" />
+                <span>Day-by-day Itinerary Trail</span>
+              </h3>
+              <ItineraryAccordion days={pkg.itinerary} />
+            </div>
+          )}
 
           {/* Inclusions & Exclusions */}
           <div className="space-y-4">
