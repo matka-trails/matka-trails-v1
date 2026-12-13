@@ -65,7 +65,7 @@ export default function ContactPage() {
                 <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-primary shrink-0">
                   <MapPin className="w-4 h-4" />
                 </div>
-                <span className="leading-relaxed">New Delhi, India</span>
+                <span className="leading-relaxed">Unit No. 603–604, 6th Floor, Tower B, Bhutani Alphathum, NEPZ Post Office, Noida, Gautam Buddha Nagar, Uttar Pradesh 201305, India.</span>
               </div>
             </div>
 

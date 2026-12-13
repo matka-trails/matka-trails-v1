@@ -103,7 +103,7 @@ export default function ContactSection() {
                 </div>
                 <div>
                   <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider">Based In</p>
-                  <p className="text-sm font-bold text-white">Delhi NCR, India</p>
+                  <p className="text-sm font-bold text-white">Unit No. 603–604, 6th Floor, Tower B, Bhutani Alphathum, NEPZ Post Office, Noida, Gautam Buddha Nagar, Uttar Pradesh 201305, India.</p>
                 </div>
               </div>
             </div>

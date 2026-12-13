@@ -103,7 +103,7 @@ export default function Footer() {
               <h4 className="text-xs font-bold text-white/50 uppercase tracking-widest mb-6 text-white">Contact Office</h4>
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-primary shrink-0" />
-                <p className="leading-relaxed">New Delhi, India</p>
+                <p className="leading-relaxed">Unit No. 603–604, 6th Floor, Tower B, Bhutani Alphathum, NEPZ Post Office, Noida, Gautam Buddha Nagar, Uttar Pradesh 201305, India.</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
@@ -194,7 +194,7 @@ export default function Footer() {
             <h4 className="text-xs font-bold text-white/50 uppercase tracking-widest text-white">Contact Office</h4>
             <div className="flex items-center gap-3">
               <MapPin className="w-5 h-5 text-primary shrink-0" />
-              <p>New Delhi, India</p>
+              <p>Unit No. 603–604, 6th Floor, Tower B, Bhutani Alphathum, NEPZ Post Office, Noida, Gautam Buddha Nagar, Uttar Pradesh 201305, India.</p>
             </div>
             <div className="flex items-center gap-3">
               <Phone className="w-5 h-5 text-primary shrink-0" />
