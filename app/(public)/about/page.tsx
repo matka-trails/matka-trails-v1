@@ -43,7 +43,7 @@ const TEAM_MEMBERS: TeamMember[] = [
   {
     id: "sameer",
     name: "Sameer Kumar",
-    role: "Founder & Trip Captain",
+    role: "Founder & CEO",
     badge: "FOUNDER",
     image: "/founder.png",
     bio: "The dreamer who started it all. Loves mountains, storytelling, and connecting meaningful people.",
@@ -66,10 +66,18 @@ const TEAM_MEMBERS: TeamMember[] = [
     id: "anuj",
     name: "Anuj Gupta",
     role: "Chief Technology Officer",
-    // image: "/anuj.png",
+    image: "/anuj.png",
     badge: "CTO",
     bio: "The tech brain behind Matka Trails platform, crafting digital experiences as smooth as mountain breezes.",
 
+  },
+  {
+    id: "anand",
+    name: "Anand",
+    role: "Chief Financial Officer",
+    image: "/Anand.jpg",
+    badge: "CFO",
+    bio: "Keeps the numbers as steady as a mountain trail, so every journey stays sustainable, transparent, and worth every rupee.",
   },
   // {
   //   id: "XYZ",
@@ -510,7 +518,7 @@ export default function AboutPage() {
           </div>
 
           {/* Desktop 4-Column Grid */}
-          <div className="hidden lg:grid lg:grid-cols-3 lg:gap-6 px-12">
+          <div className="hidden lg:grid lg:grid-cols-4 lg:gap-6 px-12">
             {TEAM_MEMBERS.map((member) => (
               <TeamCard key={member.id} member={member} />
             ))}

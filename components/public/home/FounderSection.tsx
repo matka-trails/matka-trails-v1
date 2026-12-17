@@ -42,7 +42,7 @@ export default function FounderSection() {
               {/* Cutout image sitting cleanly over the rich glow */}
               <div className="relative w-full h-full">
                 <Image
-                  src="/founder.png"
+                  src="/sameer-1.png"
                   alt="Sameer Kumar — Founder of Matka Trails"
                   fill
                   className="object-cover object-top rounded-2xl drop-shadow-lg"
