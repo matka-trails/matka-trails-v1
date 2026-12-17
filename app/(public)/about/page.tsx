@@ -73,7 +73,7 @@ const TEAM_MEMBERS: TeamMember[] = [
   },
   {
     id: "anand",
-    name: "Anand",
+    name: "Anand Singh",
     role: "Chief Financial Officer",
     image: "/Anand.jpg",
     badge: "CFO",
