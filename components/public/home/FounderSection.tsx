@@ -67,7 +67,7 @@ export default function FounderSection() {
         </div>
 
         {/* ── 3. MY STORY CARD (White bg with lift shadow & primary accent top tag) ── */}
-        <div className="bg-white shadow-xl rounded-3xl p-5 sm:p-7 pt-8 sm:pt-10 max-w-3xl mx-auto space-y-3 relative -mt-10 sm:-mt-14 md:-mt-16 z-10">
+        <div className="bg-white shadow-xl rounded-3xl p-5 sm:p-7 pt-8 sm:pt-10 max-w-3xl mx-auto space-y-3 relative mt-2 md:-mt-16 z-10">
           
           {/* Header Tag */}
           <div className="flex justify-center">

@@ -79,6 +79,14 @@ const TEAM_MEMBERS: TeamMember[] = [
     badge: "CFO",
     bio: "Keeps the numbers as steady as a mountain trail, so every journey stays sustainable, transparent, and worth every rupee.",
   },
+  {
+    id: "rahul",
+    name: "Rahul Kumar",
+    role: "Content Head",
+    image: "/rahul.jpg",
+    badge: "CONTENT HEAD",
+    bio: "Shapes the stories, captions, and voice of Matka Trails, turning every weekend escape into a tale worth sharing.",
+  },
   // {
   //   id: "XYZ",
   //   name: "XYZ",
@@ -518,9 +526,11 @@ export default function AboutPage() {
           </div>
 
           {/* Desktop 4-Column Grid */}
-          <div className="hidden lg:grid lg:grid-cols-4 lg:gap-6 px-12">
+          <div className="hidden lg:flex lg:flex-wrap lg:justify-center lg:gap-6 px-12">
             {TEAM_MEMBERS.map((member) => (
-              <TeamCard key={member.id} member={member} />
+              <div key={member.id} className="w-[calc(25%-1.125rem)]">
+                <TeamCard member={member} />
+              </div>
             ))}
           </div>
 

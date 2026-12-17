@@ -154,7 +154,9 @@ function DesktopGlassCards({
 // ─── Sub-component: Mobile Carousel ──────────────────────────────────────────
 function MobileCarousel({
   slides,
+  isLoading = false,
 }: {
+  isLoading?: boolean;
   slides: { imageUrl: string; destination?: { slug: string; name: string } | null }[];
 }) {
   const [current, setCurrent] = useState(0);
@@ -163,6 +165,7 @@ function MobileCarousel({
 
   const startAuto = useCallback(() => {
     if (autoRef.current) clearInterval(autoRef.current);
+    if (slides.length <= 1) return;
     autoRef.current = setInterval(() => {
       setCurrent((i) => (i + 1) % slides.length);
     }, 3500);
@@ -177,11 +180,30 @@ function MobileCarousel({
 
   const goTo = useCallback(
     (n: number) => {
+      if (slides.length === 0) return;
       setCurrent((n + slides.length) % slides.length);
       startAuto();
     },
     [slides.length, startAuto]
   );
+
+  if (isLoading) {
+    return (
+      <div className="w-full px-3 sm:px-5">
+        <div
+          className="relative w-full rounded-2xl overflow-hidden shadow-xl bg-gray-200 animate-pulse"
+          style={{ aspectRatio: "1774 / 887" }}
+          aria-busy="true"
+          aria-label="Loading featured trips"
+        />
+        <div className="flex justify-center gap-1.5 mt-2.5">
+          <span className="h-1.5 w-5 rounded-full bg-gray-300" />
+          <span className="h-1.5 w-1.5 rounded-full bg-gray-300" />
+          <span className="h-1.5 w-1.5 rounded-full bg-gray-300" />
+        </div>
+      </div>
+    );
+  }
 
   if (slides.length === 0) return null;
 
@@ -517,12 +539,13 @@ function HeroSearchBar({ variant }: { variant: "desktop" | "mobile" }) {
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function HeroNew() {
   // Cached hero config — won't refetch on navigation back
-  const { data: config = null } = useQuery<HeroConfig | null>({
+  const { data: config = null, isPending: isConfigLoading } = useQuery<HeroConfig | null>({
     queryKey: ["public-hero"],
     queryFn: () => publicApi.getHeroConfig(),
   });
 
-  const bgImage = config?.desktopBgImage || DEFAULT_BG;
+  // While the config is loading we show skeletons — never the defaults — to avoid a flash of wrong content.
+  const bgImage = config?.desktopBgImage || (isConfigLoading ? null : DEFAULT_BG);
   const words =
     config?.desktopDynamicWords?.length ? config.desktopDynamicWords : DEFAULT_WORDS;
   const desktopCards = config?.desktopCards || [];
@@ -532,7 +555,9 @@ export default function HeroNew() {
   }[] =
     config?.mobileCarouselSlides?.length
       ? config.mobileCarouselSlides
-      : DEFAULT_SLIDES.map((url) => ({ imageUrl: url, destination: null }));
+      : isConfigLoading
+        ? []
+        : DEFAULT_SLIDES.map((url) => ({ imageUrl: url, destination: null }));
 
   return (
     <>
@@ -544,14 +569,18 @@ export default function HeroNew() {
       >
         {/* Background */}
         <div className="absolute inset-0 z-0">
-          <Image
-            src={getOptimizedImageUrl(bgImage, 1920) || bgImage}
-            alt="Matka Trails Hero"
-            fill
-            priority
-            quality={90}
-            className="object-cover object-center"
-          />
+          {bgImage ? (
+            <Image
+              src={getOptimizedImageUrl(bgImage, 1920) || bgImage}
+              alt="Matka Trails Hero"
+              fill
+              priority
+              quality={90}
+              className="object-cover object-center"
+            />
+          ) : (
+            <div className="absolute inset-0 bg-neutral-800 animate-pulse" />
+          )}
           {/* Left-heavy gradient for text legibility; right side stays lighter */}
           <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-black/15" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/10" />
@@ -738,7 +767,7 @@ export default function HeroNew() {
 
         {/* Carousel — tight spacing */}
         <div className="pb-3 pt-1">
-          <MobileCarousel slides={mobileSlides} />
+          <MobileCarousel slides={mobileSlides} isLoading={isConfigLoading} />
         </div>
 
         {/* Very small bottom breathing room before DestinationExplorer */}
